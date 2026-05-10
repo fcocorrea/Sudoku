@@ -1,0 +1,364 @@
+:root {
+    /* USER DEFINED RULES - PALETA DE COLORES */
+    --color-primary: #10B981; /* Mint green */
+    --color-accent: #2563EB;  /* Blue */
+    --color-bg: #FFFFFF;
+    --color-text: #1F2937;
+    --color-muted: #6B7280;
+    
+    /* Additional semantic colors derived from requirements */
+    --color-border: #E0E0E0; /* Subtle light gray borders */
+    --color-border-thick: #9CA3AF; /* Darker gray for 3x3 separation */
+    --color-cell-selected: #E6F4EA; /* Soft pastel green background for active cell */
+    --color-cell-highlight: #F3F4F6; /* Highlight for related cells */
+    --color-error: #EF4444; /* Standard red for errors */
+    
+    /* Variables layout */
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-modal: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', -apple-system, Roboto, sans-serif;
+}
+
+body {
+    background-color: #F9FAFB; /* Slightly darker body to make app card pop */
+    color: var(--color-text);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 16px;
+    -webkit-font-smoothing: antialiased;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 500px;
+    background: var(--color-bg);
+    padding: 24px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.stats {
+    display: flex;
+    gap: 16px;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+    font-weight: 500;
+}
+
+.timer {
+    font-variant-numeric: tabular-nums;
+}
+
+.mistakes {
+    color: var(--color-error);
+}
+
+.controls-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.difficulty-selector {
+    display: flex;
+    background: #F3F4F6;
+    border-radius: var(--radius-md);
+    padding: 4px;
+}
+
+.diff-btn {
+    border: none;
+    background: none;
+    padding: 6px 12px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-muted);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.diff-btn.active {
+    background: var(--color-bg);
+    color: var(--color-text);
+    box-shadow: var(--shadow-sm);
+}
+
+button {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.action-btn {
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 8px 16px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+    min-height: 44px; /* Touch target minimum */
+}
+
+.action-btn.primary {
+    background-color: var(--color-primary);
+    color: white;
+}
+
+.action-btn.secondary {
+    background-color: #F3F4F6;
+    color: var(--color-text);
+}
+
+.board-container {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.sudoku-board {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    width: 100%;
+    aspect-ratio: 1;
+    border: 2px solid var(--color-border-thick);
+    background-color: var(--color-border-thick);
+    gap: 1px;
+}
+
+.cell {
+    background-color: var(--color-bg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.5rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+}
+
+/* Thicker borders for 3x3 grids */
+.cell:nth-child(3n) {
+    border-right: 2px solid var(--color-border-thick);
+}
+.cell:nth-child(9n) {
+    border-right: none;
+}
+.cell:nth-child(n+19):nth-child(-n+27),
+.cell:nth-child(n+46):nth-child(-n+54) {
+    border-bottom: 2px solid var(--color-border-thick);
+}
+
+/* State colors */
+.cell.fixed {
+    color: var(--color-text);
+}
+
+.cell.input {
+    color: var(--color-accent); /* User inputs in blue */
+}
+
+.cell.selected {
+    background-color: var(--color-cell-selected);
+}
+
+.cell.highlighted {
+    background-color: var(--color-cell-highlight);
+}
+
+.cell.error {
+    background-color: #FEE2E2;
+    color: var(--color-error);
+}
+
+/* Notes mode layout inside cell */
+.notes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    width: 100%;
+    height: 100%;
+    padding: 2px;
+}
+
+.note-num {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 0.55rem;
+    font-weight: 500;
+    color: var(--color-muted);
+}
+
+.controls-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.toggle-btn {
+    flex: 1;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-text);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 500;
+    font-size: 0.875rem;
+    min-height: 44px;
+    transition: all 0.2s;
+}
+
+.toggle-btn.active {
+    background: var(--color-primary);
+    color: white;
+    border-color: var(--color-primary);
+}
+
+.controls-bottom .action-btn {
+    flex: 1;
+    border: 1px solid var(--color-border);
+}
+
+.keypad {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.numbers {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 8px;
+}
+
+.num-btn {
+    aspect-ratio: 1;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    color: var(--color-accent);
+    font-size: 1.25rem;
+    font-weight: 600;
+    border-radius: var(--radius-md);
+    transition: all 0.1s;
+    min-height: 44px;
+}
+
+.num-btn:active {
+    background: var(--color-cell-highlight);
+    border-color: var(--color-border-thick);
+}
+
+.keypad .actions {
+    display: flex;
+    justify-content: center;
+}
+
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    opacity: 1;
+    transition: opacity 0.3s ease;
+    backdrop-filter: blur(4px);
+}
+
+.modal.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.modal-content {
+    background: var(--color-bg);
+    padding: 32px;
+    border-radius: var(--radius-lg);
+    text-align: center;
+    box-shadow: var(--shadow-modal);
+    transform: scale(1);
+    transition: transform 0.3s ease;
+    max-width: 90%;
+    width: 350px;
+}
+
+.modal.hidden .modal-content {
+    transform: scale(0.95);
+}
+
+.modal-content h2 {
+    font-size: 1.5rem;
+    color: var(--color-primary);
+    margin-bottom: 16px;
+}
+
+.modal-content p {
+    color: var(--color-muted);
+    margin-bottom: 8px;
+    font-size: 1rem;
+}
+
+#play-again-btn {
+    margin-top: 24px;
+    width: 100%;
+}
+
+@media (max-width: 480px) {
+    .app-container {
+        padding: 16px;
+        border-radius: 0;
+        box-shadow: none;
+        height: 100vh;
+        max-width: 100%;
+    }
+    
+    body {
+        padding: 0;
+        background-color: var(--color-bg);
+    }
+
+    .numbers {
+        grid-template-columns: repeat(5, 1fr);
+    }
+    
+    .cell {
+        font-size: 1.2rem;
+    }
+}
